@@ -355,4 +355,21 @@ export class ZammadClient {
   globalSearch(query: string, limit = 10) {
     return this.request<unknown>("GET", `/search?query=${encodeURIComponent(query)}&limit=${limit}`);
   }
+
+  // ── Ticket Attachments ──────────────────────────────────
+
+  async ticketAttachmentDownload(ticketId: number, articleId: number, attachmentId: number): Promise<string> {
+    const url = `${this.baseUrl}/api/v1/ticket_attachment/${ticketId}/${articleId}/${attachmentId}`;
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        Authorization: `Token token=${this.token}`,
+      },
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Zammad API GET /ticket_attachment/${ticketId}/${articleId}/${attachmentId} (${res.status}): ${text}`);
+    }
+    return res.text();
+  }
 }

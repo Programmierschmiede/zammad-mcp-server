@@ -323,6 +323,14 @@ server.tool("global_search", "Search across all Zammad resources (tickets, users
   limit: z.coerce.number().optional().describe("Max results (default 10)"),
 }, (args) => handle(() => client.globalSearch(args.query, args.limit)));
 
+// ── Ticket Attachments ──────────────────────────────────────
+
+server.tool("get_ticket_attachment", "Download a ticket attachment by ticket ID, article ID, and attachment ID. Returns the raw content as text.", {
+  ticket_id: zid.describe("Ticket ID"),
+  article_id: zid.describe("Article ID"),
+  attachment_id: zid.describe("Attachment ID"),
+}, (args) => handle(() => client.ticketAttachmentDownload(args.ticket_id, args.article_id, args.attachment_id)));
+
 // ── Start ───────────────────────────────────────────────────
 
 async function main() {
