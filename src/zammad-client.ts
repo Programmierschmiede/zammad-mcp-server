@@ -144,6 +144,9 @@ export class ZammadClient {
     return this.request<unknown[]>("GET", `/ticket_articles/by_ticket/${ticketId}`);
   }
   ticketArticlesFind(id: number) { return this.find("ticket_articles", id); }
+  ticketArticlesSetInternal(id: number, internal: boolean) {
+    return this.update("ticket_articles", id, { internal });
+  }
   ticketArticlesCreate(data: {
     ticket_id: number;
     body: string;
@@ -358,7 +361,7 @@ export class ZammadClient {
 
   // ── Ticket Attachments ──────────────────────────────────
 
-  async ticketAttachmentDownload(ticketId: number, articleId: number, attachmentId: number): Promise<string> {
+  async ticketAttachmentDownload(ticketId: number, articleId: number, attachmentId: number, base64 = false): Promise<string> {
     const url = `${this.baseUrl}/api/v1/ticket_attachment/${ticketId}/${articleId}/${attachmentId}`;
     const res = await fetch(url, {
       method: "GET",
@@ -370,6 +373,6 @@ export class ZammadClient {
       const text = await res.text();
       throw new Error(`Zammad API GET /ticket_attachment/${ticketId}/${articleId}/${attachmentId} (${res.status}): ${text}`);
     }
-    return res.text();
+    return base64 ? Buffer.from(await res.arrayBuffer()).toString("base64") : res.text();
   }
 }

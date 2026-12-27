@@ -98,6 +98,11 @@ server.tool("get_article", "Get a specific article by ID", {
   id: z.coerce.number().describe("Article ID"),
 }, (args) => handle(() => client.ticketArticlesFind(args.id)));
 
+server.tool("set_article_internal", "Change whether an existing article is internal (agents only) or visible to the customer. Sends nothing.", {
+  id: z.coerce.number().describe("Article ID"),
+  internal: z.boolean().describe("true = only visible to agents, false = visible to the customer"),
+}, (args) => handle(() => client.ticketArticlesSetInternal(args.id, args.internal)));
+
 server.tool("add_article", "Add a note or reply to a ticket", {
   ticket_id: z.coerce.number().describe("Ticket ID"),
   body: z.string().describe("Message body"),
@@ -325,11 +330,12 @@ server.tool("global_search", "Search across all Zammad resources (tickets, users
 
 // ── Ticket Attachments ──────────────────────────────────────
 
-server.tool("get_ticket_attachment", "Download a ticket attachment by ticket ID, article ID, and attachment ID. Returns the raw content as text.", {
+server.tool("get_ticket_attachment", "Download a ticket attachment by ticket ID, article ID, and attachment ID. Returns the raw content as text, or as base64 for images and other binary files.", {
   ticket_id: zid.describe("Ticket ID"),
   article_id: zid.describe("Article ID"),
   attachment_id: zid.describe("Attachment ID"),
-}, (args) => handle(() => client.ticketAttachmentDownload(args.ticket_id, args.article_id, args.attachment_id)));
+  base64: z.boolean().optional().describe("true = return base64, needed for images (default: false)"),
+}, (args) => handle(() => client.ticketAttachmentDownload(args.ticket_id, args.article_id, args.attachment_id, args.base64)));
 
 // ── Start ───────────────────────────────────────────────────
 
